@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Te Amo Delfina</title>
+<style>
+  /* Reset */
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+  }
+
+  body, html {
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(135deg, #1e1e1e, #2e1a2e);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    padding-top: 140px; /* espacio para barra y mensaje arriba */
+    padding-bottom: 80px; /* espacio para contador abajo */
+  }
+
+  h1 {
+    font-size: 4rem;
+    text-align: center;
+    z-index: 10;
+    user-select: none;
+    color: #ff6580;
+    text-shadow:
+      0 0 5px #ff6580aa,
+      0 0 15px #ff4070cc;
+  }
+
+  #counter {
+    position: fixed;
+    bottom: 20px;
+    width: 100%;
+    text-align: center;
+    font-size: 1.4rem;
+    color: #f7a1b9;
+    text-shadow: 0 0 5px #f7a1b9cc;
+    user-select: none;
+    z-index: 10;
+  }
+
+  /* Contenedor barra y mensaje */
+  #progress-wrapper {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 900px;
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    user-select: none;
+    z-index: 10;
+    cursor: default;
+  }
+
+  /* Barra de progreso con objetivos */
+  #progress-container {
+    position: relative;
+    flex: 1;
+    height: 50px;
+    background: rgba(255, 64, 112, 0.15);
+    border-radius: 30px;
+    box-shadow:
+      inset 0 0 15px rgba(255, 64, 112, 0.4),
+      0 4px 12px rgba(255, 64, 112, 0.3);
+    overflow: visible;
+  }
+
+  #progress-bar {
+    position: absolute;
+    height: 50px;
+    background: linear-gradient(90deg, #ff6580, #ff4070);
+    border-radius: 30px;
+    top: 0;
+    left: 0;
+    width: 0%;
+    box-shadow: 0 0 12px #ff4070cc;
+    transition: width 0.4s ease;
+    z-index: 1;
+  }
+
+  /* Objetivos - texto sobre la barra */
+  #steps {
+    position: relative;
+    display: flex;
+    height: 50px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 15px;
+    z-index: 5;
+    user-select: none;
+  }
+
+  #steps span {
+    position: relative;
+    color: #d1a4b3;
+    font-weight: 500;
+    font-size: 1.1rem;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 12px;
+    transition: color 0.3s ease, background-color 0.3s ease;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  #steps span.active {
+    color: #ff4070;
+    font-weight: 700;
+    background: rgba(255, 64, 112, 0.25);
+    box-shadow:
+      0 0 10px #ff4070cc,
+      0 0 15px #ff6580aa;
+  }
+  #steps span:hover {
+    color: #ff80a0;
+  }
+
+  /* Mensaje al costado */
+  #progress-message {
+    flex-shrink: 0;
+    max-width: 320px;
+    font-size: 0.9rem;
+    line-height: 1.3;
+    color: #f8a8b8;
+    text-shadow:
+      0 0 4px #ff4070aa;
+    user-select: text;
+  }
+
+  /* Corazones que caen */
+  .heart {
+    position: fixed;
+    color: #ff6580;
+    font-size: 12px;
+    user-select: none;
+    pointer-events: none;
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    opacity: 0.85;
+    text-shadow:
+      0 0 3px #ff6580,
+      0 0 6px #ff6580;
+  }
+
+  @keyframes fall {
+    0% {
+      transform: translateY(-20px) rotate(0deg);
+      opacity: 0.85;
+    }
+    100% {
+      transform: translateY(110vh) rotate(360deg);
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-wrapper" aria-label="Barra de progreso con objetivos y mensaje">
+  <div id="progress-container" aria-hidden="true">
+    <div id="progress-bar"></div>
+    <div id="steps" aria-label="Objetivos alcanzados">
+      <span data-index="0" class="active" title="Auto">Auto</span>
+      <span data-index="1" title="Casa">Casa</span>
+      <span data-index="2" title="Casamiento">Casamiento</span>
+      <span data-index="3" title="Viajes">Viajes</span>
+      <span data-index="4" title="Hijos">Hijos</span>
+      <span data-index="5" title="Abuelos">Abuelos</span>
+      <span data-index="6" title="Morir">Morir</span>
+    </div>
+  </div>
+  <div id="progress-message">
+    Este es un homenaje a Delfina, con quien comparto mi vida desde el <strong>27 de abril de 2024</strong>.<br>
+    Cada paso representa un objetivo que hemos alcanzado juntos y los corazones que caen simbolizan el amor que nos une.
+  </div>
+</div>
+
+<h1>Te Amo Delfina</h1>
+<div id="counter"></div>
+
+<script>
+  // Fecha desde la que se cuenta
+  const startDate = new Date('2024-04-27T00:00:00');
+
+  function updateCounter() {
+    const now = new Date();
+    let diff = now - startDate; // diferencia en ms
+
+    if(diff < 0) {
+      document.getElementById('counter').textContent = 'La fecha aún no ha llegado.';
+      return;
+    }
+
+    // Cálculo de años, meses, días, horas, minutos, segundos
+    let years = now.getFullYear() - startDate.getFullYear();
+    let months = now.getMonth() - startDate.getMonth();
+    let days = now.getDate() - startDate.getDate();
+    let hours = now.getHours() - startDate.getHours();
+    let minutes = now.getMinutes() - startDate.getMinutes();
+    let seconds = now.getSeconds() - startDate.getSeconds();
+
+    if(seconds < 0) { seconds += 60; minutes--; }
+    if(minutes < 0) { minutes += 60; hours--; }
+    if(hours < 0) { hours += 24; days--; }
+    if(days < 0) {
+      const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+      days += prevMonth;
+      months--;
+    }
+    if(months < 0) {
+      months += 12;
+      years--;
+    }
+
+    document.getElementById('counter').textContent =
+      `Tiempo juntos: ${years} años, ${months} meses, ${days} días, ${hours} horas, ${minutes} minutos, ${seconds} segundos`;
+  }
+
+  setInterval(updateCounter, 1000);
+  updateCounter();
+
+  // Crear corazones que caen constantemente
+  function createHeart() {
+    const heart = document.createElement('div');
+    heart.classList.add('heart');
+    heart.textContent = '❤️';
+
+    // Posición horizontal aleatoria
+    heart.style.left = Math.random() * 100 + 'vw';
+
+    // Tamaño aleatorio
+    const size = (Math.random() * 12) + 8; // 8px a 20px
+    heart.style.fontSize = size + 'px';
+
+    // Duración animación aleatoria (4 a 8 segundos)
+    const duration = (Math.random() * 4) + 4;
+    heart.style.animationDuration = duration + 's';
+
+    // Añadir al body
+    document.body.appendChild(heart);
+
+    // Eliminar el corazón después de la animación
+    setTimeout(() => {
+      heart.remove();
+    }, duration * 1000);
+  }
+
+  setInterval(createHeart, 60);
+
+  // BARRA DE PROGRESO CON SELECCIÓN MANUAL
+  const steps = document.querySelectorAll('#steps span');
+  const progressBar = document.getElementById('progress-bar');
+
+  function updateProgress() {
+    let maxActiveIndex = -1;
+    steps.forEach((step, i) => {
+      if(step.classList.contains('active')) {
+        if(i > maxActiveIndex) maxActiveIndex = i;
+      }
+    });
+
+    if(maxActiveIndex < 0) {
+      progressBar.style.width = '0%';
+      return;
+    }
+
+    const totalSteps = steps.length - 1;
+    const percent = (maxActiveIndex) / totalSteps * 100;
+    progressBar.style.width = percent + '%';
+
+    steps.forEach((step, i) => {
+      if(i <= maxActiveIndex) step.classList.add('active');
+      else step.classList.remove('active');
+    });
+  }
+
+  steps.forEach(step => {
+    step.addEventListener('click', () => {
+      const index = parseInt(step.dataset.index);
+
+      const maxActiveIndex = [...steps].reduce((max, s, i) => {
+        if(s.classList.contains('active')) return i > max ? i : max;
+        return max;
+      }, -1);
+
+      if(step.classList.contains('active') && index === maxActiveIndex) {
+        for(let i = index; i < steps.length; i++) {
+          steps[i].classList.remove('active');
+        }
+      } else {
+        for(let i = 0; i <= index; i++) {
+          steps[i].classList.add('active');
+        }
+        for(let i = index + 1; i < steps.length; i++) {
+          steps[i].classList.remove('active');
+        }
+      }
+      updateProgress();
+    });
+  });
+
+  updateProgress();
+</script>
+
+</body>
+</html>
